@@ -58,7 +58,8 @@ test('public DOM shows API plans and official portal, retains form consent and r
  const dom=new JSDOM('<!doctype html><title>Home</title><body data-public-release><main><h1>Home</h1><div data-home-plan-carousel></div></main></body>',{url:'https://preview.test/option-e/',pretendToBeVisual:true});
  const keys=['window','document','CustomEvent','FormData','AbortController','fetch'];const saved=Object.fromEntries(keys.map(k=>[k,globalThis[k]]));const win=dom.window;
  for(const k of keys.filter(k=>k!=='fetch'))globalThis[k]=k==='window'?win:win[k];win.scrollTo=()=>{};win.matchMedia=()=>({matches:false});
- let sent,leadCalls=0;globalThis.fetch=async(url,options)=>{if(String(url).endsWith('/leads')){leadCalls++;sent=JSON.parse(options.body);return response({id:'real-lead-ref'});}return response(String(url).includes('/knowledge')?page([]):page([plan('one')]));};
+ const internalId='51aaaeb1-9ae7-4fe5-9f05-d9519c2d422f';
+ let sent,leadCalls=0;globalThis.fetch=async(url,options)=>{if(String(url).endsWith('/leads')){leadCalls++;sent=JSON.parse(options.body);return response({id:internalId});}return response(String(url).includes('/knowledge')?page([]):page([plan('one')]));};
  const stop=mountSite({root:win.document.body,home:win.document.querySelector('main'),template:'e'});
  const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
  try{
@@ -68,7 +69,15 @@ test('public DOM shows API plans and official portal, retains form consent and r
   for(const field of form.querySelectorAll('select[required]'))field.selectedIndex=1;
   form.querySelector('.ik-enquiry-consent').click();assert.equal(form.elements.namedItem('contactConsent').checked,true);
   form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));await pause();assert.equal(leadCalls,1);form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));await pause();assert.equal(leadCalls,1);
-  assert.equal(sent.consent,true);assert.match(form.querySelector('[data-status]').textContent,/real-lead-ref/);assert.match(form.querySelector('[data-status]').textContent,/Enquiry recorded/);assert.doesNotMatch(form.querySelector('[data-status]').textContent,/ECRM|email.delivery|ticket created/i);
+  assert.equal(sent.consent,true);assert.equal(form.querySelector('[data-status]').textContent,"Thank you. We've received your enquiry. Our team will review it and contact you.");assert.doesNotMatch(form.querySelector('[data-status]').textContent,/Reference:|51aaaeb1|ECRM|email.delivery|ticket created/i);
+  for(const [route,kind,expected]of [['residential/installation','installation','installation enquiry'],['support/fault','fault','fault report'],['business/quote','quote','quote request']]){
+   win.location.hash='#/'+route;await pause();const request=win.document.querySelector('form[data-form="'+kind+'"]');assert.ok(request,route);
+   for(const field of request.querySelectorAll('input[required],textarea[required],select[required]')){
+    if(field.type==='checkbox')field.checked=true;else if(field.tagName==='SELECT')field.selectedIndex=1;else field.value=field.type==='email'?'test@example.test':field.type==='tel'?'08031234567':'Test details';
+   }
+   request.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));await pause();
+   assert.match(request.querySelector('[data-status]').textContent,new RegExp("We've received your "+expected));assert.equal(request.dataset.recorded,'true');assert.ok(!win.document.querySelector('#ik-main').textContent.includes(internalId));
+  }
  }finally{stop();win.close();for(const key of keys)globalThis[key]=saved[key];}
 });
 

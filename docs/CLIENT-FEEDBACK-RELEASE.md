@@ -7,7 +7,7 @@ The existing Vercel review returned `CLIENT_CATALOGUE_NOT_CONFIGURED` for both p
 - Residential/business plans, details and installation selectors continue using the client catalogue API. No static price or coverage substitute was added.
 - Coverage labels are formatted for presentation in chat suggestions, selected results and the coverage page. Original names/IDs remain unchanged in API data. Known acronyms and Roman phases retain their intended case.
 - Approved installation knowledge now states that installation is free and includes one month of free service. Equipment remains iKonectt property and may be retrieved upon service termination. The two approved database articles are updated by `scripts/publish-installation-policy.ts`; the UI continues reading published knowledge.
-- Fault reports use the existing enquiry endpoint and `FAULT` management category. Confirmation identifies a saved report/reference rather than suggesting email as the submission mechanism.
+- Fault reports use the existing enquiry endpoint and `FAULT` management category. Customers receive a plain-language acknowledgement. References remain internal to Admin, API records and staff notifications; UUIDs and technical diagnostics are not displayed in customer confirmations.
 
 ## Email
 

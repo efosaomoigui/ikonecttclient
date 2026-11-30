@@ -49,7 +49,7 @@ test('Contact Support preserves validation, consent and exactly-once enquiry sub
   form.elements.category.selectedIndex=1;submit();assert.equal(f.writes.length,0);assert.equal(form.elements.phone.getAttribute('aria-invalid'),'true');
   form.elements.phone.value='08031234567';submit();assert.equal(f.writes.length,0);assert.equal(form.querySelector('[name=contactConsent]').getAttribute('aria-invalid'),'true');
   form.elements.contactConsent.checked=true;submit();submit();assert.equal(f.writes.length,1);assert.equal(f.writes[0].phone,'+2348031234567');assert.equal(f.writes[0].consent,true);assert.match(f.writes[0].message,/QA-ACCOUNT/);
-  f.finish();await pause();assert.match(form.querySelector('[data-status]').textContent,/real-support-enquiry-reference/);assert.equal(form.dataset.recorded,'true');
+  f.finish();await pause();assert.match(form.querySelector('[data-status]').textContent,/Thank you\. We've received your enquiry/);assert.doesNotMatch(form.querySelector('[data-status]').textContent,/real-support-enquiry-reference|Reference:/);assert.equal(form.dataset.recorded,'true');
  }finally{f.close();}
 });
 

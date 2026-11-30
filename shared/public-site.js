@@ -194,9 +194,10 @@ export function mountSite({root,home,template}) {
         if(form.dataset.requestFingerprint!==fingerprint){form.dataset.requestKey=crypto.randomUUID();form.dataset.requestFingerprint=fingerprint;}
         const record=await publicClient.createEnquiry({category:enquiryCategory(kind,String(data.type||'')),sourceChannel:form.dataset.sourceChannel||'WEBSITE',sourcePage:root.dataset.route,idempotencyKey:form.dataset.requestKey,website:String(data.website||''),name:String(data.name||'').trim(),email:String(data.email||'').trim(),phone:String(data.phone||'').trim(),kind:kindValue,message:`Website ${kind} enquiry\n${message}`,consent:true,...(plan?{planId:plan.id}:{})});
         if(typeof record?.id!=='string')throw new Error('The service did not return a request reference.');
-        status.textContent=`${kind==='fault'?'Fault report submitted':'Enquiry recorded'}. Reference: ${record.id}. Keep this reference when contacting customer care.`;
+        const requestName=kind==='fault'?'fault report':kind==='installation'?'installation enquiry':kind==='quote'?'quote request':'enquiry';
+        status.textContent=`Thank you. We've received your ${requestName}. Our ${kind==='fault'?'support ':''}team will review it and contact you.`;
         form.dataset.recorded='true';
-      }catch(error){status.textContent='We could not confirm that your enquiry was recorded. '+error.message+' You can email customercare@ikonectt.com for assistance.';button.disabled=false;}
+      }catch{status.textContent='We couldn’t confirm your submission. Please try again, or contact Customer Care if the problem continues.';button.disabled=false;}
       delete form.dataset.submitting;status.focus();return;
     }
     if(kind==='coverage'){
