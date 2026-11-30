@@ -26,7 +26,7 @@ import { z } from 'zod';
 class HealthController {
   constructor(private readonly db: Database) {}
   @Public() @SkipThrottle() @Get() @Contract(z.object({ status: z.literal('ok'), database: z.literal('connected') }))
-  async health() { await this.db.$queryRaw`SELECT 1`; return { status: 'ok', database: 'connected' }; }
+  async health() { await this.db.ping(); return { status: 'ok', database: 'connected' }; }
 }
 @Module({
   imports: [PromotionsModule,ClientCatalogueModule,ServiceAreasModule,ConfigModule, DatabaseModule, IntegrationsModule, NotificationsModule,

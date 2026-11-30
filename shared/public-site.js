@@ -194,7 +194,7 @@ export function mountSite({root,home,template}) {
         if(form.dataset.requestFingerprint!==fingerprint){form.dataset.requestKey=crypto.randomUUID();form.dataset.requestFingerprint=fingerprint;}
         const record=await publicClient.createEnquiry({category:enquiryCategory(kind,String(data.type||'')),sourceChannel:form.dataset.sourceChannel||'WEBSITE',sourcePage:root.dataset.route,idempotencyKey:form.dataset.requestKey,website:String(data.website||''),name:String(data.name||'').trim(),email:String(data.email||'').trim(),phone:String(data.phone||'').trim(),kind:kindValue,message:`Website ${kind} enquiry\n${message}`,consent:true,...(plan?{planId:plan.id}:{})});
         if(typeof record?.id!=='string')throw new Error('The service did not return a request reference.');
-        status.textContent=`Enquiry recorded. Reference: ${record.id}. Keep this reference when contacting customer care.`;
+        status.textContent=`${kind==='fault'?'Fault report submitted':'Enquiry recorded'}. Reference: ${record.id}. Keep this reference when contacting customer care.`;
         form.dataset.recorded='true';
       }catch(error){status.textContent='We could not confirm that your enquiry was recorded. '+error.message+' You can email customercare@ikonectt.com for assistance.';button.disabled=false;}
       delete form.dataset.submitting;status.focus();return;

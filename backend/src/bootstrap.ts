@@ -21,6 +21,13 @@ export async function createApp(quiet = false) {
   app.use('/api/v1/admin/promotion',json({limit:'2mb'}));
   app.use(json({ limit: '32kb' }));
   app.use((req:Request,res:Response,next:NextFunction)=>{
+    const financialPath=/^\/api\/v1\/(?:admin|me)\/(?:orders|payments|provisioning|subscriptions|wallet(?:-[a-z]+)*)(?:\/|$)/.test(req.path)||/^\/api\/v1\/admin\/customers\/[^/]+\/wallet(?:\/|$)/.test(req.path);
+    if(config.values.LOCAL_FINANCIAL_OPERATIONS==='disabled'&&financialPath&&['POST','PATCH'].includes(req.method)){
+      res.status(503).json({statusCode:503,code:'HTTP_503',message:'Local financial operations are not enabled for this deployment',requestId:(req as any).requestId});return;
+    }
+    next();
+  });
+  app.use((req:Request,res:Response,next:NextFunction)=>{
     const enabled=config.values.CUSTOMER_PORTAL_ENABLED==='true'||(config.values.CUSTOMER_PORTAL_ENABLED!=='false'&&config.values.NODE_ENV!=='production');
     if(!enabled&&(/^\/api\/v1\/me(?:\/|$)/.test(req.path)||/^\/api\/v1\/auth\/(?:login|recovery)$/.test(req.path))){res.status(404).json({statusCode:404,code:'NOT_FOUND',message:'Customer portal is not available',requestId:(req as any).requestId});return}next();
   });

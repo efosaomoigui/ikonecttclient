@@ -27,7 +27,7 @@ export class StaffController {
     return present(C.Staff, await this.db.mutate(async tx => {
       const user = await tx.user.findFirstOrThrow({ where: { id, kind: 'STAFF' } });
       if (user.roles.includes('ADMIN') && (input.enabled === false || (input.roles && !input.roles.includes('ADMIN')))) {
-        const otherAdmins = await tx.user.count({ where: { kind: 'STAFF', id: { not: id }, enabled: true, roles: { has: 'ADMIN' } } });
+        const otherAdmins = await tx.user.count({ where: { kind: 'STAFF', id: { not: id }, enabled: true, ...this.db.roleFilter(['ADMIN']) } });
         if (!otherAdmins) throw new BadRequestException('At least one enabled administrator is required');
       }
       const record = await tx.user.update({ where: { id }, data: input });
@@ -47,7 +47,7 @@ export class ReportsController {
   constructor(private readonly db: Database) {}
   @Require('reports.read') @Get('summary') @Contract(C.Report)
   async summary() {
-    return present(C.Report, await this.db.$transaction(async tx => {
+    return present(C.Report, await this.db.snapshot(async tx => {
       const [customers, leads, orders, openTickets, total, grouped, simulatedPlans, simulatedAccounts, simulatedSubscriptions] = await Promise.all([
         tx.customer.count(), tx.lead.count(), tx.order.count(), tx.ticket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
         tx.payment.aggregate({ where: { status: 'CONFIRMED' }, _sum: { amountMinor: true } }),
@@ -55,7 +55,7 @@ export class ReportsController {
         tx.plan.count({ where: { simulated: true } }), tx.customer.count({ where: { accountNumberSimulated: true } }), tx.subscription.count({ where: { simulated: true } }),
       ]);
       return { customers, leads, orders, openTickets, confirmedPaymentsMinor: total._sum.amountMinor || 0n, currency: 'NGN', subscriptionsByStatus: grouped.map(group => ({ status: group.status, count: group._count._all })), includesSimulatedData: !!(simulatedPlans || simulatedAccounts || simulatedSubscriptions) };
-    }, { isolationLevel: 'RepeatableRead' }));
+    }));
   }
 }
 @ApiTags('Audit') @ApiBearerAuth() @Controller('admin/audit')

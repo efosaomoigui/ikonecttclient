@@ -3,11 +3,12 @@ import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/core/crypto';
 import { CreateStaffRequest } from '../../contracts';
 import { Config } from '../src/core/config';
+import { Database } from '../src/core/database';
 
 async function main() {
   new Config();
   const input = CreateStaffRequest.parse({ name: 'Initial Administrator', email: process.env.SEED_ADMIN_EMAIL, password: process.env.SEED_ADMIN_PASSWORD, roles: ['ADMIN'] });
-  const db = new PrismaClient();
+  const db = new Database(new Config());
   try {
     const existing = await db.user.findUnique({ where: { email: input.email.toLowerCase() } });
     if (existing) {

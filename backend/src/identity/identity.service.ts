@@ -16,7 +16,7 @@ export class IdentityService {
     const accessToken = token(), expiresAt = new Date(Date.now() + this.config.values.SESSION_HOURS * 3_600_000);
     const principal = await this.db.mutate(async tx => {
       // Serialize session issuance against a concurrent password reset or account change.
-      await tx.$queryRaw`SELECT id FROM "User" WHERE id=${user.id}::uuid FOR UPDATE`;
+      await this.db.lock(tx, {table:'User',column:'id',value:user.id});
       const current = await tx.user.findUnique({ where: { id: user.id }, include: { customer: true } });
       if (!current || !current.enabled || current.kind !== user.kind || current.passwordHash !== user.passwordHash ||
           (staff ? current.email !== identifier.toLowerCase() : !current.customer || current.customer.status === 'CLOSED' || current.customer.accountNumber !== identifier)) {

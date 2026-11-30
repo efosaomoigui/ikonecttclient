@@ -1,5 +1,6 @@
 import { Global, Injectable, Module, ServiceUnavailableException } from '@nestjs/common';
 import { Config } from '../core/config';
+import { SmtpMessagingProvider } from './smtp';
 
 export type ProviderResult<T> = { data: T; simulated: boolean; provider: string };
 export interface PaymentProvider {
@@ -63,11 +64,11 @@ export class Adapters {
     this.payment = config.values.PAYMENT_ADAPTER === 'simulated' ? new SimulatedPaymentProvider(simulator) : { initiate: () => disabled.unavailable(), verify: () => disabled.unavailable() };
     this.provisioning = config.values.PROVISIONING_ADAPTER === 'simulated' ? new SimulatedProvisioningProvider(simulator) : config.values.PROVISIONING_ADAPTER === 'manual' ? new ManualProvisioningProvider() : { request: () => disabled.unavailable() };
     this.legacy = config.values.LEGACY_ADAPTER === 'simulated' ? new SimulatedLegacyProvider(simulator) : { lookup: () => disabled.unavailable() };
-    this.email = config.values.EMAIL_ADAPTER === 'simulated' ? new SimulatedMessagingProvider(simulator) : { send: () => disabled.unavailable() };
+    this.email = config.values.EMAIL_ADAPTER === 'smtp' ? new SmtpMessagingProvider(config) : config.values.EMAIL_ADAPTER === 'simulated' ? new SimulatedMessagingProvider(simulator) : { send: () => disabled.unavailable() };
     this.sms = config.values.SMS_ADAPTER === 'simulated' ? new SimulatedMessagingProvider(simulator) : { send: () => disabled.unavailable() };
   }
   capabilities() {
-    return { payments: this.config.values.PAYMENT_ADAPTER, paymentSettlement: 'not-connected', provisioning: this.config.values.PROVISIONING_ADAPTER, legacy: this.config.values.LEGACY_ADAPTER, email: this.config.values.EMAIL_ADAPTER, sms: this.config.values.SMS_ADAPTER, coverage: this.config.values.COVERAGE_ADAPTER, ai: 'guidance-only-no-model', usage: 'not-connected' };
+    return { localFinancialOperations:this.config.values.LOCAL_FINANCIAL_OPERATIONS, payments: this.config.values.LOCAL_FINANCIAL_OPERATIONS==='disabled'?'disabled':this.config.values.PAYMENT_ADAPTER, paymentSettlement: 'not-connected', provisioning: this.config.values.PROVISIONING_ADAPTER, legacy: this.config.values.LEGACY_ADAPTER, email: this.config.values.EMAIL_ADAPTER, sms: this.config.values.SMS_ADAPTER, coverage: this.config.values.COVERAGE_ADAPTER, ai: 'guidance-only-no-model', usage: 'not-connected' };
   }
 }
 @Global()

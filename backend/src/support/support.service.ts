@@ -37,7 +37,7 @@ export class SupportService {
   update(actor: Actor, id: string, input: C.Input<typeof C.UpdateTicketRequest>) {
     return this.db.mutate(async tx => {
       if (input.assignedToId) {
-        const staff = await tx.user.findFirst({ where: { id: input.assignedToId, kind: 'STAFF', enabled: true, roles: { hasSome: ['ADMIN', 'SUPPORT'] } } });
+        const staff = await tx.user.findFirst({ where: { id: input.assignedToId, kind: 'STAFF', enabled: true, ...this.db.roleFilter(['ADMIN','SUPPORT']) } });
         if (!staff) throw new BadRequestException('Assignee must be enabled support staff');
       }
       const previous = await tx.ticket.findUniqueOrThrow({ where: { id } });

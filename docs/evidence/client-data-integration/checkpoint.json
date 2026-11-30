@@ -1,5 +1,5 @@
 {
-  "reason": "User-requested mobile responsiveness audit and stable AI/WhatsApp controls; desktop layouts and operational workflows preserved.",
+  "reason": "Client feedback approved 30 November 2026: format coverage labels consistently and confirm recorded fault reports. Existing design and navigation are preserved.",
   "files": {
     "option-e/index.html": {
       "sha256LF": "7ebfa8ba14ef53493c748886926b693d3c425fb89f9dd9d707628d9ad3eb8da0"
@@ -29,13 +29,13 @@
       "sha256LF": "9205f6d272927015a199c072a231bbc272b5e83a73d000ca921babf0c8981a3b"
     },
     "shared/pages.js": {
-      "sha256LF": "0f11275aafe27fa1dd4345e0d7265be52e67b11976b4be21857724f5fa7ba38c"
+      "sha256LF": "9e9219d69de46a2228f1384965eb6628ac0429e95d7e22ac9cfb7db2c13e7224"
     },
     "shared/plan-ui.js": {
       "sha256LF": "514af902053530f5f2b5b64c6e3525400ec3142393964236f61c5402f52ab5be"
     },
     "shared/public-site.js": {
-      "sha256LF": "2b90b7fcf3df38e49ec56ba058a20e3fa49486bac3352747947841cca1a6c0e7"
+      "sha256LF": "ebb47d3cbc4bafb4be0c4fc13b57825250d293cfff5efccb4de37068f32b22ce"
     },
     "shared/public-site.css": {
       "sha256LF": "623ba5aacddd0dc488e329c42402dc1f87b6dbadfe672513b3bc55318a8509cd"
@@ -59,7 +59,7 @@
       "sha256LF": "606a081c406b9e69ea3601c1b180698000abd36418d7d1ec7375e9b094e99c2a"
     },
     "shared/assistant-flows.js": {
-      "sha256LF": "e9929fa0c8185dbaecc20ebc3a3be03436ac16f16f241b3cd52cc5f2eeb9d947"
+      "sha256LF": "b8f41a351f871d8c4600534faab2e508be59d2c5ec1b7d76b5bc0df7dad9f117"
     },
     "shared/phone-input.js": {
       "sha256LF": "7b1e4a642d48b50c28018d4ed3b896126adf9dba2f2b571d6399a8ad40f26838"

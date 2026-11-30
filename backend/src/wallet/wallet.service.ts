@@ -15,7 +15,7 @@ const pending=['RESERVED','PROCESSING','REQUIRES_REVIEW'];
 export class WalletService{
  constructor(private readonly db:Database,private readonly config:Config,private readonly provider:RenewalProvider,private readonly clientBalances:ClientWalletBalances){}
  private async lock(tx:Tx,customerId:string){
-  await tx.$queryRaw`SELECT "id" FROM "Wallet" WHERE "customerId"=${customerId}::uuid FOR UPDATE`;
+  await this.db.lock(tx,{table:'Wallet',column:'customerId',value:customerId});
   return tx.wallet.findUniqueOrThrow({where:{customerId},include:{customer:true}});
  }
  private async summaryIn(tx:Tx,customerId:string){
@@ -133,7 +133,7 @@ export class WalletService{
    const customerId=actor.customerId!,wallet=await this.lock(tx,customerId),hash=fingerprint({subscriptionId:id,...input});
    const old=await tx.walletRenewal.findUnique({where:{customerId_idempotencyKey:{customerId,idempotencyKey:input.idempotencyKey}}});
    if(old){if(old.requestFingerprint!==hash)throw new ConflictException('Idempotency key was used for a different renewal');return old}
-   await tx.$queryRaw`SELECT "id" FROM "Subscription" WHERE "id"=${id}::uuid FOR UPDATE`;
+   await this.db.lock(tx,{table:'Subscription',column:'id',value:id});
    const q=await this.quote(tx,customerId,id);
    if(q.plan.updatedAt.toISOString()!==input.priceVersion)throw new ConflictException('Renewal price changed; review a fresh eligibility quote');
    if(q.reasons.length)throw new ConflictException({message:'Renewal is not eligible',details:{reasonCodes:q.reasons}});
@@ -146,7 +146,7 @@ export class WalletService{
  }
  policy(actor:Actor,id:string,input:C.Input<typeof C.RenewalPolicyRequest>){
  this.requireLocalAuthority();return this.db.mutate(async tx=>{
-  await tx.$queryRaw`SELECT "id" FROM "Subscription" WHERE "id"=${id}::uuid FOR UPDATE`;
+  await this.db.lock(tx,{table:'Subscription',column:'id',value:id});
   const result=await tx.subscription.update({where:{id},data:{renewalEnabled:input.enabled}});
   await audit(tx,actor.id,'subscription.renewal_policy','Subscription',id,{enabled:input.enabled,reason:input.reason});return result;
  })}
@@ -188,7 +188,7 @@ export class WalletService{
    const renewal=await tx.walletRenewal.findUniqueOrThrow({where:{id}});
    if(!pending.includes(renewal.status)){if(renewal.status===decision&&renewal.providerReference===reference)return renewal;throw new ConflictException('Renewal already has a final outcome')}
    if(decision==='SUCCEEDED'&&renewal.status==='RESERVED')throw new ConflictException('Renewal has not been initiated');
-   await tx.$queryRaw`SELECT "id" FROM "Subscription" WHERE "id"=${renewal.subscriptionId}::uuid FOR UPDATE`;
+   await this.db.lock(tx,{table:'Subscription',column:'id',value:renewal.subscriptionId});
    const subscription=await tx.subscription.findUniqueOrThrow({where:{id:renewal.subscriptionId}});
    if(decision==='SUCCEEDED'){
     await activeCustomer(tx,renewal.customerId);

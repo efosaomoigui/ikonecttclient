@@ -3,6 +3,7 @@ import {matchIntent} from './assistant-engine.js';
 import {replaceCatalogue,plansFor} from './catalogue.js';
 import {planPickerHTML} from './assistant-view.js';
 import {supportContacts,officialPortal} from './public-data.js';
+import {locationDisplayName} from './location-display.js';
 
 // The chat uses the same public client as the website; no local coverage catalogue.
 export function createAssistantFlows({client,guidance,context,append,render,setBusy,beginEnquiry,signal,scroll}){
@@ -24,14 +25,14 @@ export function createAssistantFlows({client,guidance,context,append,render,setB
  }
  function options(rows,term){
   choices=rows;const host=guidance.querySelector('[data-chat-locations]');if(!host)return;
-  host.innerHTML=rows.slice(0,20).map((row,index)=>`<button type="button" class="ik-assistant-location" data-location-choice="${index}"><strong>${esc(row.name)}</strong><span>${esc(row.scope==='ESTATE'?'Estate':row.scope==='SITE'?'Site':'Area')}</span></button>`).join('');
+  host.innerHTML=rows.slice(0,20).map((row,index)=>`<button type="button" class="ik-assistant-location" data-location-choice="${index}"><strong>${esc(locationDisplayName(row.name))}</strong><span>${esc(row.scope==='ESTATE'?'Estate':row.scope==='SITE'?'Site':'Area')}</span></button>`).join('');
   const status=guidance.querySelector('#chat-coverage-status');
   status.textContent=rows.length?`${rows.length} matching locations. Choose the right one, or refine your search.`:`No matching location suggestions for ${term}. Choose Check availability to review the next steps.`;
  }
  function available(row){
-  location=row.name;mode='coverage';clearTimeout(timer);searchVersion++;
-  append('assistant',`Great news! Ikonectt is listed in ${row.name}, subject to final address and installation feasibility checks.`);
-  render(`<section class="ik-assistant-coverage-result" data-coverage-state="available"><strong>${esc(row.name)}</strong><p>Area presence is confirmed in our service registry. ${row.scope==='AREA'?'Individual streets and properties still need verification.':'Final address feasibility must be checked before installation.'}</p></section>`,[{label:'Explore Broadband Plans',route:audience+'/plans'},{label:'Request Installation',route:'residential/installation'},checkAgain()]);
+  location=locationDisplayName(row.name);mode='coverage';clearTimeout(timer);searchVersion++;
+  append('assistant',`Great news! Ikonectt is listed in ${location}, subject to final address and installation feasibility checks.`);
+  render(`<section class="ik-assistant-coverage-result" data-coverage-state="available"><strong>${esc(locationDisplayName(row.name))}</strong><p>Area presence is confirmed in our service registry. ${row.scope==='AREA'?'Individual streets and properties still need verification.':'Final address feasibility must be checked before installation.'}</p></section>`,[{label:'Explore Broadband Plans',route:audience+'/plans'},{label:'Request Installation',route:'residential/installation'},checkAgain()]);
  }
  async function search(term){
   const query=String(term||'').trim();if(query.length<2){coverageForm(query,'Enter at least two characters of your estate or area name.');return;}

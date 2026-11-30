@@ -25,7 +25,7 @@ export class SettlementService{
   if(actor.kind!=='CUSTOMER'||!actor.customerId)throw new ForbiddenException('Authenticated customer intent required');
   const customerId=actor.customerId,requestFingerprint=hash({identity,input});
   return this.db.mutate(async tx=>{
-   await tx.$queryRaw`SELECT id FROM "Wallet" WHERE "customerId"=${customerId}::uuid FOR UPDATE`;
+   await this.db.lock(tx,{table:'Wallet',column:'customerId',value:customerId});
    const old=await tx.settlementPayment.findUnique({where:{customerId_idempotencyKey:{customerId,idempotencyKey:input.idempotencyKey}}});
    if(old){if(old.requestFingerprint!==requestFingerprint)throw new ConflictException('Settlement registration key reused with different terms');return old}
    await activeCustomer(tx,customerId);
@@ -45,13 +45,13 @@ export class SettlementService{
   if(event.settledAt&&new Date(event.settledAt).getTime()>Date.now()+300000)throw new BadRequestException('Settlement date is in the future');
   const payloadDigest=createHash('sha256').update(envelope.body).digest('hex');
   return this.db.mutate(async tx=>{
-   await tx.$queryRaw`SELECT id FROM "SettlementPayment" WHERE id=${event.paymentId}::uuid FOR UPDATE`;
+   await this.db.lock(tx,{table:'SettlementPayment',column:'id',value:event.paymentId});
    const payment=await tx.settlementPayment.findUniqueOrThrow({where:{id:event.paymentId}});
    if(payment.provider!==event.provider||payment.providerAccount!==event.account||payment.providerPaymentId!==event.providerPaymentId||payment.merchantReference!==event.merchantReference||payment.amountMinor!==BigInt(event.amountMinor)||payment.currency!==event.currency||payment.simulated!==event.simulated)throw new ConflictException('Settlement does not match the registered customer payment');
    const key={provider:event.provider,providerAccount:event.account,eventId:event.eventId};
    const old=await tx.settlementEvent.findUnique({where:{provider_providerAccount_eventId:key}});
    if(old){if(old.payloadDigest!==payloadDigest||old.paymentId!==payment.id)throw new ConflictException('Provider event ID reused with different content');return{event:old,payment,entry:await tx.walletEntry.findUnique({where:{settlementPaymentId:payment.id}})}}
-   await tx.$queryRaw`SELECT id FROM "Wallet" WHERE id=${payment.walletId}::uuid FOR UPDATE`;
+   await this.db.lock(tx,{table:'Wallet',column:'id',value:payment.walletId});
    const wallet=await tx.wallet.findUniqueOrThrow({where:{id:payment.walletId}});
    let outcome='IGNORED',entry=await tx.walletEntry.findUnique({where:{settlementPaymentId:payment.id}}),updated=payment;
    if(event.status==='SETTLED'){
@@ -72,10 +72,10 @@ export class SettlementService{
   });
  }
  // Read-only ledger/projection and settlement-allocation check for reconciliation jobs.
- reconcile(customerId:string){return this.db.$transaction(async tx=>{
+ reconcile(customerId:string){return this.db.snapshot(async tx=>{
   const wallet=await tx.wallet.findUniqueOrThrow({where:{customerId}});
   const totals=await tx.walletEntry.aggregate({where:{walletId:wallet.id},_sum:{postedDeltaMinor:true,reservedDeltaMinor:true}});
   const payments=await tx.settlementPayment.findMany({where:{customerId},include:{entry:true}});
   return{customerId,projectionMatchesLedger:wallet.postedMinor===(totals._sum.postedDeltaMinor||0n)&&wallet.reservedMinor===(totals._sum.reservedDeltaMinor||0n),settlementsMatchLedger:payments.every(p=>p.status==='CREDITED'?p.entry?.kind==='SETTLEMENT_CREDIT'&&p.entry.amountMinor===p.amountMinor&&!p.entry.reservedDeltaMinor:!p.entry),paymentCount:payments.length};
- },{isolationLevel:'RepeatableRead'})}
+ })}
 }
