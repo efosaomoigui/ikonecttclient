@@ -1,5 +1,5 @@
 {
-  "reason": "User-approved production confirmation copy: customer-facing acknowledgements omit internal UUIDs and technical errors; backend references and form behaviour are preserved.",
+  "reason": "User-approved address-label consistency: use Area or estate and Street address across enquiry forms; field names, validation and submissions are unchanged.",
   "files": {
     "option-e/index.html": {
       "sha256LF": "7ebfa8ba14ef53493c748886926b693d3c425fb89f9dd9d707628d9ad3eb8da0"
@@ -26,7 +26,7 @@
       "sha256LF": "444b2c7c59a5b063c520ce05e77a1462287cd5d88ed5e735d0e4b4082899137a"
     },
     "shared/forms.js": {
-      "sha256LF": "9205f6d272927015a199c072a231bbc272b5e83a73d000ca921babf0c8981a3b"
+      "sha256LF": "89b1ba0ac5b63df4d048e6af04d3cf3a6fb1ae51bac6acfabae1f1d4002e320a"
     },
     "shared/pages.js": {
       "sha256LF": "9e9219d69de46a2228f1384965eb6628ac0429e95d7e22ac9cfb7db2c13e7224"

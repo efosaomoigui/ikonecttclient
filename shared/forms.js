@@ -2,7 +2,7 @@ export const escapeHTML = (value='') => String(value).replace(/[&<>"']/g, char =
 export const addressFields = [
   {name:'country',label:'Country',options:['Nigeria']},
   {name:'state',label:'State'}, {name:'city',label:'City or LGA'},
-  {name:'district',label:'Area or district'}, {name:'street',label:'Street or estate'},
+  {name:'district',label:'Area or estate'}, {name:'street',label:'Street address'},
   {name:'building',label:'Building number or name',autocomplete:'street-address'}
 ];
 export const contactFields = [
