@@ -13,6 +13,10 @@ if pid_file.exists():
         raise SystemExit(0)
     except ProcessLookupError:pass
 node=Path.home()/'nodevenv/ikonectt-backend/app/backend/22/bin/node'
+# Cron can omit /usr/bin, preventing Prisma from detecting the installed OpenSSL.
+# Keep runtime detection identical to an interactive SSH launch.
+environment=os.environ.copy()
+environment['PATH']=str(node.parent)+':/usr/local/bin:/usr/bin:/bin'
 log=open(str(shared/'private-api.log'),'ab')
-process=subprocess.Popen([str(node),'dist/backend/src/main.js'],cwd=str(backend),stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+process=subprocess.Popen([str(node),'dist/backend/src/main.js'],cwd=str(backend),env=environment,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
 pid_file.write_text(str(process.pid));os.chmod(str(pid_file),0o600)

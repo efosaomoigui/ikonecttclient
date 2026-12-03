@@ -42,6 +42,8 @@ From `backend/`, run `npm ci`, `npm run db:generate`, `npm run check`, then `npm
 
 Generated clients are specific to engine/platform. On Windows, stop processes using a client before regenerating its locked DLL. PostgreSQL generation remains available through `db:generate`.
 
+On the cPanel host, both OpenSSL 1.0 and 1.1 libraries are installed. Prisma's automatic detection can select 1.0 even though the deployed MariaDB client was generated for 1.1. The protected server `runtime.env` therefore sets `PRISMA_QUERY_ENGINE_LIBRARY` to the absolute path of the installed, verified `generated/mariadb/libquery_engine-debian-openssl-1.1.x.so.node`. Preserve this setting during releases and revalidate it when regenerating the client or upgrading the host. The cron supervisor also supplies an explicit runtime PATH. After a restart, verify database health and the public plans endpoint; a running process alone is insufficient.
+
 `npm test` uses the dedicated PostgreSQL test environment and skips the MariaDB-only suite. `npm run test:mariadb` uses ignored `.env.test.mariadb.local` and requires an isolated `_test` database. Run it close to the database: a slow SSH tunnel can exceed Prisma's normal five-second interactive transaction timeout. Hosted native tests do not increase production timeouts.
 
 `npm run db:readiness` inventories implemented capabilities and future financial work without connecting. It does not certify a particular deployment's credentials, migrations or TLS.
