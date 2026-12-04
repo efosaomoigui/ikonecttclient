@@ -8,7 +8,7 @@ export function planCardHTML(plan,{carousel=false,index=0,count=0}={}){
   const home=plan.audience==='residential',label=planCardName(plan);
   return `<article class="ik-plan-card" data-plan-id="${plan.id}" data-plan-source="${plan.source||'INTERNAL'}" ${carousel?`role="group" aria-roledescription="slide" aria-label="${index+1} of ${count}: ${esc(label)}"`:''}>
     <div class="ik-plan-card-top"><span class="ik-plan-audience">${home?'Residential':'Business'}</span><span class="ik-plan-order" aria-hidden="true">${String(plan.displayOrder).padStart(2,'0')}</span></div>
-    <h3>${esc(label)}</h3><p class="ik-plan-speed"><strong>${plan.speedMbps}</strong> <span>Mbps</span></p>
+    <h3>${esc(label).replace(/_(?=\d+(?:\.\d+)?Mbps$)/i,'<wbr>_')}</h3><p class="ik-plan-speed"><strong>${plan.speedMbps}</strong> <span>Mbps</span></p>
     <p class="ik-plan-price"><strong>${esc(priceLabel(plan))}</strong>${pricePeriod(plan)?`<span>${esc(pricePeriod(plan))}</span>`:''}</p>
     <ul class="ik-plan-attributes"><li>Fibre broadband</li></ul>
     <div class="ik-plan-card-actions">${home?anchor(detailRoute(plan),'View Plan Details'):anchor(planRoute('business/quote',plan),'Request a Quote')}${anchor(planRoute('coverage',plan),'Check Coverage',true)}</div>

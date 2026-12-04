@@ -60,3 +60,10 @@
  .ik-site[data-template=e] .ik-home .e-plan-showcase{--ik-card-width:calc((100cqw - 52px)/3)}
  .ik-site[data-template=e] .ik-home .e-plan-showcase .ik-carousel-rail{padding-inline:2px}
 }
+
+/* Fit full CRM names without splitting the Mbps suffix into single letters. */
+.ik-site[data-template=e] .ik-plan-card[data-plan-source="CLIENT"]{container-type:inline-size}
+.ik-site[data-template=e] .ik-home #plans .ik-plan-card[data-plan-source="CLIENT"] h3,
+.ik-site[data-template=e].ik-polished #ik-main .e-internal-plans .ik-plan-card[data-plan-source="CLIENT"] h3{
+ font-size:clamp(18px,8cqi,26px);line-height:1.25;overflow-wrap:normal;word-break:normal;
+}
