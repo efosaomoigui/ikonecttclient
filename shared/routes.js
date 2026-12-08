@@ -24,8 +24,8 @@ export const pages = {
   'support/contact': ['Contact Support','Email or call customer care for help with your connection.'],
   about: ['About ikonectt','The broadband brand of Intelivision Technologies Limited, a Nigerian internet service provider.'],
   contact: ['Contact ikonectt','Find our office, email address and phone number, or choose help for a specific enquiry.'],
-  privacy: ['Privacy Policy','Our privacy policy is awaiting publication. Contact customer care with privacy questions.'],
-  terms: ['Terms and Conditions','Service terms are awaiting publication. Confirm applicable conditions with customer care.'],
+  privacy: ['Privacy and Data Protection','Privacy provisions from iKonectt’s Terms and Conditions of Use.'],
+  terms: ['Terms and Conditions of Use','The terms governing access to and use of iKonectt’s website, customer portal and services.'],
   'my-ikonectt/sign-in': ['My ikonectt','Contact customer care for account assistance.'],
   'my-ikonectt/forgot-password': ['Account Recovery Help','Contact customer care for help recovering access to your real account.'],
   'my-ikonectt/preview': ['My ikonectt','Find help with account access, services and renewals.']

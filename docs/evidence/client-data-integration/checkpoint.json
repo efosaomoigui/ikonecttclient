@@ -1,5 +1,5 @@
 {
-  "reason": "User-approved plan-name sizing: smaller responsive names and a break before the speed suffix preserve complete Mbps text and authoritative names.",
+  "reason": "Client-supplied Terms and Conditions published verbatim with legal-page formatting and the supplied section 18 privacy excerpt; unrelated integrations preserved.",
   "files": {
     "option-e/index.html": {
       "sha256LF": "7ebfa8ba14ef53493c748886926b693d3c425fb89f9dd9d707628d9ad3eb8da0"
@@ -29,19 +29,19 @@
       "sha256LF": "89b1ba0ac5b63df4d048e6af04d3cf3a6fb1ae51bac6acfabae1f1d4002e320a"
     },
     "shared/pages.js": {
-      "sha256LF": "9e9219d69de46a2228f1384965eb6628ac0429e95d7e22ac9cfb7db2c13e7224"
+      "sha256LF": "e2ca7501a80ca3a902038b3b1118a1fc09b0a114c8ffea6beb913a0721bae527"
     },
     "shared/plan-ui.js": {
       "sha256LF": "08f7c4feb4e606c69bd485085c68548086da6d772d153bf8f883a7a637ec16b9"
     },
     "shared/public-site.js": {
-      "sha256LF": "d787b4a063e58b4a26077046997ba349a6fdf0b5da6157e1498dc531e98577f4"
+      "sha256LF": "bbcea193c60c4c324a28d47d6c600a29c395d5fe3ec6a7ec926823cd2abd7f73"
     },
     "shared/public-site.css": {
-      "sha256LF": "623ba5aacddd0dc488e329c42402dc1f87b6dbadfe672513b3bc55318a8509cd"
+      "sha256LF": "70d58d396461bdeeaf4c00a2d2191b8431a4a279a7101f1e398ac60149dcc32d"
     },
     "shared/routes.js": {
-      "sha256LF": "f4358b5f10a345fa815184c85e7de37f4e0ee73deeb31c0d69565ecb31ed41c5"
+      "sha256LF": "d036b0bb1f37c9c82010cde48a2bacb50843949c85b72f7ad510235343ff75a7"
     },
     "shared/brand-signature.js": {
       "sha256LF": "2a904aa124c1028ca8bbb260e54d94afb1f3e51c3c46a3436a4b4cd824e0a220"
@@ -90,6 +90,9 @@
     },
     "option-e/mobile-responsive.css": {
       "sha256LF": "ac1caf0a5e1397e80b55165f9383be9a545a6bb56df22b64e346d7df2ca89afe"
+    },
+    "shared/brand-spelling.js": {
+      "sha256LF": "a6a72904ec3291ced2748edea6bb6f595540489555f495c974dc903377ab35ce"
     }
   }
 }

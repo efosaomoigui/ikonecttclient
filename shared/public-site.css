@@ -185,3 +185,26 @@
 /* Native consent control with a stable pointer target and visible keyboard focus. */
 .ik-site .ik-enquiry-consent{display:flex;align-items:flex-start;gap:12px;cursor:pointer;line-height:1.6}
 .ik-site .ik-enquiry-consent input[type=checkbox]{appearance:auto;flex:0 0 20px;width:20px;height:20px;margin:3px 0 0;cursor:pointer}
+
+/* Client legal documents: readable text, native lists and compact contents. */
+.ik-site .ik-legal-page{background:#fff;color:#303943}
+.ik-site .ik-legal-layout{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:56px;align-items:start}
+.ik-site .ik-legal-layout:not(:has(.ik-legal-contents)){display:block;max-width:820px;margin-inline:auto}
+.ik-site .ik-legal-contents{padding:24px;border:1px solid #e3e5e8;border-radius:12px;background:#f8f9fa}
+.ik-site .ik-legal-contents h2{font-size:20px;margin:0 0 16px}
+.ik-site .ik-legal-contents ol{margin:0;padding-left:22px}
+.ik-site .ik-legal-contents li{padding:5px 0;font-size:14px;line-height:1.5}
+.ik-site .ik-legal-contents button{display:inline;vertical-align:top;font:inherit;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.ik-site .ik-legal-contents button:hover{color:var(--ik-accent)}
+.ik-site .ik-legal-contents button:focus-visible,.ik-site .ik-legal-document a:focus-visible{outline:2px solid var(--ik-accent);outline-offset:4px}
+.ik-site .ik-legal-document{min-width:0;max-width:820px;font-size:17px;line-height:1.85}
+.ik-site .ik-legal-section{margin-bottom:38px}
+.ik-site .ik-legal-section h2{font-size:clamp(22px,2.2vw,28px);line-height:1.35;margin:0 0 18px;scroll-margin-top:130px}
+.ik-site .ik-legal-document p{margin:0 0 18px}
+.ik-site .ik-legal-document ul{margin:0 0 20px;padding-left:24px}
+.ik-site .ik-legal-document li{margin-bottom:9px;padding-left:4px}
+.ik-site .ik-legal-document a{color:var(--ik-accent);overflow-wrap:anywhere}
+.ik-site .ik-legal-source{color:#56616d;padding-bottom:22px;border-bottom:1px solid #e3e5e8}
+.ik-site .ik-legal-related{padding-top:20px;border-top:1px solid #e3e5e8}
+@media(max-width:900px){.ik-site .ik-legal-layout{grid-template-columns:1fr;gap:36px}.ik-site .ik-legal-contents ol{columns:2;column-gap:32px}.ik-site .ik-legal-contents li{break-inside:avoid}}
+@media(max-width:540px){.ik-site .ik-legal-contents ol{columns:1}.ik-site .ik-legal-document{font-size:16px;line-height:1.8}.ik-site .ik-legal-section{margin-bottom:30px}}

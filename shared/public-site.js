@@ -133,6 +133,10 @@ export function mountSite({root,home,template}) {
     previous=path;
   }
   function initializePage(){
+    for(const button of main.querySelectorAll('[data-legal-section]'))button.addEventListener('click',()=>{
+      const heading=main.querySelector('#legal-heading-'+button.dataset.legalSection);
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+    },opts);
     if(template==='e'&&root.dataset.route==='support/contact')initializeContactSupport(main,publicClient,opts);
     updateCoverageSearchView();
     const handoff=consumeEnquiryHandoff(root.dataset.route);

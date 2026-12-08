@@ -1,6 +1,6 @@
 // Client-approved spelling. Presentation only; never alter user-entered content.
 export const brandSpelling=value=>value.replace(/\bikonectt\b/gi,'ikonectt');
-const excluded='script,style,textarea,[contenteditable],[data-role="user"]';
+const excluded='script,style,textarea,[contenteditable],[data-role="user"],.ik-legal-document';
 const attributes=['aria-label','alt','title','placeholder'];
 export function mountBrandSpelling(root){
  const doc=root.ownerDocument,win=doc.defaultView;
