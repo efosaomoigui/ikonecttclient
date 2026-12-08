@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {checkPublicServices} from './check-public-services.mjs';
 const origin=new URL(process.argv[2]||'http://127.0.0.1:3000');
 if(!['http:','https:'].includes(origin.protocol)||origin.username||origin.password)throw Error('Use an HTTP(S) site origin');
 const expected=process.argv[3]&&!process.argv[3].startsWith('--')?process.argv[3]:null;
@@ -17,5 +18,8 @@ if(!script.startsWith(prefix))throw Error('Unexpected public configuration forma
 const config=JSON.parse(script.slice(prefix.length).trim().replace(/;$/,''));
 const whatsapp=new URL(config.contacts.whatsappUrl);if(whatsapp.protocol!=='https:'||!['api.whatsapp.com','wa.me'].includes(whatsapp.hostname))throw Error('Published WhatsApp is missing or invalid');
 let backend='unavailable';try{const response=await fetch(new URL('/api/v1/health',origin),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(response.ok){const value=await response.json();backend=value.status==='ok'?'connected':'unavailable';}else if(response.status===503)backend=(await response.json()).code==='BACKEND_NOT_CONFIGURED'?'not configured':'unavailable';}catch{}
-console.log(JSON.stringify({commit:manifest.commit,template:manifest.template,admin:manifest.admin,verifiedAssets:Object.keys(manifest.files).length,whatsappConfigured:true,backend},null,2));
-if(process.argv.includes('--require-backend')&&backend!=='connected')process.exitCode=1;
+let services;
+if(process.argv.includes('--require-backend')){
+ try{services=await checkPublicServices(origin.href);}catch(error){console.error('Public service verification failed: '+error.message);process.exitCode=1;}
+}
+console.log(JSON.stringify({commit:manifest.commit,template:manifest.template,admin:manifest.admin,verifiedAssets:Object.keys(manifest.files).length,whatsappConfigured:true,backend,services},null,2));

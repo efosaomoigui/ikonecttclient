@@ -6,4 +6,5 @@
 - Validate the generated public artifact in the browser, including the homepage section order. Do not use `server.js` or another worktree's preview as the public preview.
 - Coordinate writes and Git operations. One agent owns the commit; a delegated publishing agent may push that checked commit from this checkout. Do not overwrite unrelated dirty work or force-push.
 - Testimonials without approved quotes keep a visible, truthful empty state in both local and public builds. Never convert illustrative quotes into approved customer endorsements.
+- After a release, run `npm run verify:services -- https://ikonectt.com https://ikonecttclient-kappa.vercel.app` and verify rendered plan cards before reporting completion. Backend health alone is insufficient: both residential/business catalogue data and their plan details must load. Preserve the server's protected Prisma engine setting during deployment.
 - Explicitly requested sample customer cards may appear in local review only, with clear sample labels; public hosts and `?production-preview` retain the pending state until genuine stories are approved.

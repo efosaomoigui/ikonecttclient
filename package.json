@@ -16,7 +16,8 @@
     "predev": "npm run build:release",
     "test:submissions": "node scripts/verify-public-submissions.mjs",
     "build:release": "node scripts/build_public.cjs --with-admin",
-    "verify:release": "node --use-system-ca scripts/verify-release.mjs"
+    "verify:release": "node --use-system-ca scripts/verify-release.mjs",
+    "verify:services": "node --use-system-ca scripts/check-public-services.mjs"
   },
   "keywords": [
     "telecom",
