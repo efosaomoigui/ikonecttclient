@@ -75,6 +75,11 @@
   ],
   "redirects": [
     {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/option-e/",
       "destination": "/",
       "permanent": true

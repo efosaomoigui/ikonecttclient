@@ -5,6 +5,7 @@ RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://ikonectt.com%{REQUEST_URI} [R=301,L]
 RewriteCond %{HTTP_HOST} ^www\.ikonectt\.com$ [NC]
 RewriteRule ^ https://ikonectt.com%{REQUEST_URI} [R=301,L]
+RewriteRule ^index\.html$ / [R=301,L]
 RewriteRule ^$ ikonectt-site/index.html [L]
 RewriteRule ^option-e(?:/index\.html)?/?$ / [R=301,L]
 RewriteRule ^(?:option-[a-d])(?:/.*)?$ / [R=301,L]

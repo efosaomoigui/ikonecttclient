@@ -20,7 +20,7 @@ test('public build and server expose one design and no sample applications',asyn
     child.stdout.on('data',chunk=>{const url=String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];if(url){clearTimeout(timer);resolve(url);}});
   });
   assert.equal((await fetch(base+'/')).status,200);
-  for(const url of ['/option-a/','/option-b','/option-c/assets/old.js','/option-d/','/option-e','/option-e/']){
+  for(const url of ['/index.html','/option-a/','/option-b','/option-c/assets/old.js','/option-d/','/option-e','/option-e/']){
     const response=await fetch(base+url,{redirect:'manual'});
     assert.equal(response.status,308,url);assert.equal(response.headers.get('location'),'/',url);
   }
