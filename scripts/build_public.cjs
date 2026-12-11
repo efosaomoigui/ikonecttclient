@@ -54,13 +54,14 @@ const document=source
   .replace('<body data-template="e">','<body data-template="e" data-public-release>')
 
   .replace('</head>', '<script src="/shared/public-config.js"></script><link rel="canonical" href="' + canonical + '">\n' + demoLinks + '</head>');
-fs.writeFileSync(file,document);
 // Absolute resources preserve the approved design while public navigation stays at /.
 const rootDocument=document.replace(/\b(src|href)=(["'])(\.\.?\/[^"']*)\2/g,(_,attribute,quote,value)=>{
   const url=new URL(value,'https://artifact.invalid/option-e/');
   return attribute+'='+quote+url.pathname+url.search+url.hash+quote;
 });
 fs.writeFileSync(path.join(output,'index.html'),rootDocument);
+// The compatibility document matches its canonical redirect target byte-for-byte.
+fs.writeFileSync(file,rootDocument);
 if (siteOrigin) {
   fs.writeFileSync(path.join(output,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nSitemap: '+new URL('/sitemap.xml',siteOrigin).href+'\n');
   fs.writeFileSync(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc></url></urlset>\n');
