@@ -19,13 +19,14 @@ test('public build and server expose one design and no sample applications',asyn
     child.once('exit',code=>{clearTimeout(timer);reject(new Error('Public preview exited: '+code));});
     child.stdout.on('data',chunk=>{const url=String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];if(url){clearTimeout(timer);resolve(url);}});
   });
-  for(const url of ['/','/option-a/','/option-b','/option-c/assets/old.js','/option-d/','/option-e']){
+  assert.equal((await fetch(base+'/')).status,200);
+  for(const url of ['/option-a/','/option-b','/option-c/assets/old.js','/option-d/','/option-e','/option-e/']){
     const response=await fetch(base+url,{redirect:'manual'});
-    assert.equal(response.status,307,url);assert.equal(response.headers.get('location'),'/option-e/',url);
+    assert.equal(response.status,308,url);assert.equal(response.headers.get('location'),'/',url);
   }
   for(const name of ['residential','business','coverage']){
     const response=await fetch(base+'/'+name+'.html?from=bookmark',{redirect:'manual'});
-    assert.equal(response.headers.get('location'),'/option-e/?from=bookmark#/'+name);
+    assert.equal(response.headers.get('location'),'/?from=bookmark#/'+name);
   }
   assert.equal((await fetch(base+'/option-e/')).status,200);
   const customer=await fetch(base+'/my-ikonectt/',{redirect:'manual'});assert.equal(customer.status,307);assert.equal(customer.headers.get('location'),'https://portal.ikonectt.com/');
@@ -34,6 +35,16 @@ test('public build and server expose one design and no sample applications',asyn
   assert.equal((await fetch(base+'/option-e/',{method:'POST'})).status,405);
   for(const name of ['admin','my-ikonectt','option-a','option-b','option-c','option-d','shared/presentation-links.mjs'])assert.ok(!existsSync(new URL(name,output)),name);
   const html=entry();
+  const rootHTML=readFileSync(new URL('index.html',output),'utf8');
+  assert.match(rootHTML,/<body data-template="e" data-public-release>/);
+  assert.doesNotMatch(rootHTML,/http-equiv="refresh"|<base\s/i);
+  const rootDoc=new JSDOM(rootHTML,{url:base+'/'}).window.document;
+  assert.equal(new URL(rootDoc.querySelector('link[rel=canonical]').href).pathname,'/');
+  for(const node of rootDoc.querySelectorAll('[src],link[href]')){
+    const ref=node.getAttribute('src')||node.getAttribute('href');
+    if(/^(?:https?:|data:)/.test(ref))continue;
+    assert.equal((await fetch(new URL(ref,base),{method:'HEAD'})).status,200,ref);
+  }
   assert.match(html,/<body data-template="e" data-public-release>/);
   assert.doesNotMatch(html,/data-option-link|presentation-links/);
   const references=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(([,value])=>value);

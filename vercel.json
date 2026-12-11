@@ -75,38 +75,38 @@
   ],
   "redirects": [
     {
-      "source": "/",
-      "destination": "/option-e/",
-      "permanent": false
+      "source": "/option-e/",
+      "destination": "/",
+      "permanent": true
     },
     {
       "source": "/option-e",
-      "destination": "/option-e/",
-      "permanent": false
+      "destination": "/",
+      "permanent": true
     },
     {
       "source": "/option-([a-d])",
-      "destination": "/option-e/",
-      "permanent": false
+      "destination": "/",
+      "permanent": true
     },
     {
       "source": "/option-([a-d])/(.*)",
-      "destination": "/option-e/",
-      "permanent": false
+      "destination": "/",
+      "permanent": true
     },
     {
       "source": "/residential(.html)?",
-      "destination": "/option-e/#/residential",
+      "destination": "/#/residential",
       "permanent": false
     },
     {
       "source": "/business(.html)?",
-      "destination": "/option-e/#/business",
+      "destination": "/#/business",
       "permanent": false
     },
     {
       "source": "/coverage(.html)?",
-      "destination": "/option-e/#/coverage",
+      "destination": "/#/coverage",
       "permanent": false
     },
     {

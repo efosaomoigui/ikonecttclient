@@ -9,7 +9,7 @@ if(manifest.application!=='ikonectt'||manifest.template!=='option-e'||manifest.a
 if(expected&&manifest.commit!==expected)throw Error('The host is serving a different Git commit');
 const entries=Object.entries(manifest.files);
 for(let offset=0;offset<entries.length;offset+=6)await Promise.all(entries.slice(offset,offset+6).map(async([path,expectedHash])=>{
- if(!/^(option-e|shared|admin)\/[a-zA-Z0-9._/-]+$/.test(path)||path.includes('..'))throw Error('Invalid release manifest path');
+ if((path!=='index.html'&&!/^(option-e|shared|admin)\/[a-zA-Z0-9._/-]+$/.test(path))||path.includes('..'))throw Error('Invalid release manifest path');
  const text=await(await get('/'+path)).text();const hash=createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
  if(hash!==expectedHash)throw Error('Served asset differs from release: '+path);
 }));

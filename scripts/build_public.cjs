@@ -49,12 +49,18 @@ if(!source.includes('<body data-template="e">')||!source.includes('</head>'))thr
 const demoLinks = includeDemos
   ? '<link rel="stylesheet" href="/shared/presentation-links.css"><script type="module" src="/shared/presentation-links.mjs"></script>'
   : '';
-const canonical=siteOrigin?new URL('/option-e/',siteOrigin).href:'/option-e/';
-fs.writeFileSync(file,source
+const canonical=siteOrigin?new URL('/',siteOrigin).href:'/';
+const document=source
   .replace('<body data-template="e">','<body data-template="e" data-public-release>')
 
-  .replace('</head>', '<script src="/shared/public-config.js"></script><link rel="canonical" href="' + canonical + '">\n' + demoLinks + '</head>'));
-fs.writeFileSync(path.join(output,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/option-e/"><title>Ikonectt</title></head><body><a href="/option-e/">Visit Ikonectt</a></body></html>\n');
+  .replace('</head>', '<script src="/shared/public-config.js"></script><link rel="canonical" href="' + canonical + '">\n' + demoLinks + '</head>');
+fs.writeFileSync(file,document);
+// Absolute resources preserve the approved design while public navigation stays at /.
+const rootDocument=document.replace(/\b(src|href)=(["'])(\.\.?\/[^"']*)\2/g,(_,attribute,quote,value)=>{
+  const url=new URL(value,'https://artifact.invalid/option-e/');
+  return attribute+'='+quote+url.pathname+url.search+url.hash+quote;
+});
+fs.writeFileSync(path.join(output,'index.html'),rootDocument);
 if (siteOrigin) {
   fs.writeFileSync(path.join(output,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nSitemap: '+new URL('/sitemap.xml',siteOrigin).href+'\n');
   fs.writeFileSync(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc></url></urlset>\n');
@@ -79,7 +85,7 @@ console.log('Canonical public website built in dist-public. Presentation and app
 
 let commit=process.env.VERCEL_GIT_COMMIT_SHA||'';
 if(!/^[a-f0-9]{40}$/.test(commit))try{commit=execSync('git rev-parse HEAD',{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{commit='unknown';}
-const checkedFiles=[];
+const checkedFiles=['index.html'];
 function collectReleaseFiles(directory){for(const entry of fs.readdirSync(path.join(output,directory),{withFileTypes:true})){const name=directory+'/'+entry.name;if(entry.isDirectory())collectReleaseFiles(name);else if(/\.(?:html|js|css|json)$/.test(name))checkedFiles.push(name);}}
 for(const directory of ['option-e','shared',...(includeAdmin?['admin']:[])])collectReleaseFiles(directory);
 checkedFiles.sort();
