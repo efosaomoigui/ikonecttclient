@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <title>iKonectt</title>
+  <rect width="160" height="160" rx="28" fill="#fff"/>
+  <!-- Signature i and lightning stem from the existing iKonectt red logo. -->
+  <g transform="translate(44 0)" fill="#ED101A">
+    <circle cx="36" cy="28" r="14"/>
+    <path d="M23 54 H49 V82 L38 98 H49 L23 146 V108 L34 94 H23 Z"/>
+  </g>
+</svg>
